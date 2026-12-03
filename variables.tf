@@ -96,10 +96,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.point_to_site_vpn_gateways : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.point_to_site_vpn_gateways : (
         alltrue([for item in v.connection_configuration : (length(item.name) > 0)])
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.point_to_site_vpn_gateways : (
+        alltrue([for item in v.connection_configuration : (alltrue([for x in item.vpn_client_address_pool.address_prefixes : can(regex("^([0-9]{1,3}\\.){3}[0-9]{1,3}(/([0-9]|[1-2][0-9]|3[0-2]))?$", x))]))])
+      )
+    ])
+    error_message = "must start with IPV4 address and/or slash, number of bits (0-32) as prefix. Example: 127.0.0.1/8"
   }
   validation {
     condition = alltrue([
@@ -125,6 +141,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 19 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 17 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
